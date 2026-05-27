@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Local cinematic Gaussian Splat viewer optimized for large PLY and KSPLAT scenes."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <title>Cinematic Splat Explorer</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="viewport"></canvas>
+      <div id="scene-veil" aria-hidden="true"></div>
+
+      <header class="top-bar">
+        <div class="title-block">
+          <div class="eyebrow">Local Viewer</div>
+          <h1>Cinematic Splat Explorer</h1>
+          <div class="terminal-line">&gt; explore in depth<span class="cursor">_</span></div>
+        </div>
+        <div class="hud-row">
+          <span id="fps-stat">FPS --</span>
+          <span id="memory-stat">MEM --</span>
+          <span id="splat-stat">SPLATS --</span>
+          <span id="hud-menu" class="hud-menu">[--]</span>
+        </div>
+      </header>
+
+      <aside id="hints" class="hints panel">
+        <div class="section-title">Controls</div>
+        <div class="kbd-grid">
+          <div><kbd>WASD</kbd><span>move</span></div>
+          <div><kbd>SHIFT</kbd><span>sprint</span></div>
+          <div><kbd>RMB</kbd><span>look</span></div>
+          <div><kbd>Q/E</kbd><span>down / up</span></div>
+          <div><kbd>SCROLL</kbd><span>move speed</span></div>
+          <div><kbd>O</kbd><span>orbit</span></div>
+          <div><kbd>LMB</kbd><span>pivot</span></div>
+        </div>
+      </aside>
+
+      <section id="loading" class="loading-panel panel is-hidden" aria-live="polite">
+        <div class="loading-head">
+          <div class="loading-eyebrow">Cinematic Splat Engine</div>
+          <div class="loading-title">Scene Initialization</div>
+        </div>
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <ol id="load-log" class="load-log">
+          <li class="log-line is-active" data-stage="init">
+            <span class="marker">›</span>
+            <span class="label">Initializing render pipeline</span>
+            <span class="value">0%</span>
+          </li>
+          <li class="log-line is-pending" data-stage="read">
+            <span class="marker">·</span>
+            <span class="label">Reading scene data</span>
+            <span class="value">—</span>
+          </li>
+          <li class="log-line is-pending" data-stage="build">
+            <span class="marker">·</span>
+            <span class="label">Building GPU buffers</span>
+            <span class="value">—</span>
+          </li>
+          <li class="log-line is-pending" data-stage="optimize">
+            <span class="marker">·</span>
+            <span class="label">Optimizing splats</span>
+            <span class="value">—</span>
+          </li>
+          <li class="log-line is-pending" data-stage="upload">
+            <span class="marker">·</span>
+            <span class="label">Uploading to VRAM</span>
+            <span class="value">—</span>
+          </li>
+          <li class="log-line is-pending" data-stage="finalize">
+            <span class="marker">·</span>
+            <span class="label">Finalizing scene</span>
+            <span class="value">—</span>
+          </li>
+        </ol>
+      </section>
+
+      <aside class="control-panel panel">
+        <div class="control-section scene-info">
+          <div class="section-title">Scene</div>
+          <div id="scene-filename" class="scene-filename">—</div>
+        </div>
+
+        <div class="control-section file-section">
+          <div class="section-title">File</div>
+          <div class="file-row">
+            <input id="scene-path" type="text" value="/scenes/scene.ksplat" spellcheck="false" />
+            <button id="file-picker" type="button" class="icon-btn" title="Browse local file">…</button>
+            <input id="file-input" type="file" accept=".ply,.splat,.ksplat,.spz" hidden />
+          </div>
+          <button id="load-path" type="button" class="primary">Load Path</button>
+        </div>
+
+        <div class="control-section">
+          <div class="section-title">
+            <span>Move Speed</span>
+            <b id="speed-label">8.0</b>
+          </div>
+          <input id="speed-slider" type="range" min="0.5" max="80" step="0.5" value="8" />
+        </div>
+
+        <div class="control-section">
+          <div class="section-title">Quality</div>
+          <select id="quality-select">
+            <option value="ultra">ULTRA</option>
+            <option value="high" selected>HIGH</option>
+            <option value="balanced">BALANCED</option>
+            <option value="performance">PERFORMANCE</option>
+          </select>
+        </div>
+
+        <div class="control-section">
+          <div class="section-title">Render</div>
+          <div class="toggle-row">
+            <span>Vignette</span>
+            <button id="toggle-vignette" type="button" class="toggle is-active" data-state="on">ON</button>
+          </div>
+          <div class="toggle-row">
+            <span>Tone Mapping</span>
+            <button id="toggle-tonemap" type="button" class="toggle is-active" data-state="on">ON</button>
+          </div>
+          <div class="toggle-row">
+            <span>Contrast</span>
+            <button id="toggle-contrast" type="button" class="toggle is-active" data-state="on">ON</button>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <div class="section-title">Camera Mode</div>
+          <button id="orbit-toggle" type="button" class="wide">Orbit</button>
+        </div>
+
+        <div class="icon-row">
+          <button id="frame-button" type="button" class="icon-btn" title="Frame">⛶</button>
+          <button id="fullscreen-button" type="button" class="icon-btn" title="Fullscreen">⤢</button>
+        </div>
+      </aside>
+
+      <footer id="status-strip">
+        <div class="status-left">
+          <span>SCENE: <b id="status-scene">--</b></span>
+          <span class="sep">|</span>
+          <span>QUALITY: <b id="status-quality">HIGH</b></span>
+          <span class="sep">|</span>
+          <span>MOVE SPEED: <b id="status-speed">8.0</b></span>
+        </div>
+        <div class="status-right">
+          <span id="status-timer">00:00:00</span>
+          <span class="status-dot"></span>
+        </div>
+      </footer>
+
+      <div id="error-panel" class="error-panel panel" hidden>
+        <strong>Renderer Error</strong>
+        <p id="error-message"></p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

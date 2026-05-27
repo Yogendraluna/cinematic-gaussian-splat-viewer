@@ -1,0 +1,8 @@
+Local PLY scratch directory.
+
+Drop source .ply files here for local conversion via:
+
+    npm run convert:ksplat -- "splats/your-scene.ply" "public/scenes/scene.ksplat"
+
+All file contents in this directory are gitignored — this .gitkeep is the
+only tracked file so the folder structure is intentional.

@@ -1,0 +1,63 @@
+# -----------------------------------------------------------------------------
+# Cinematic Gaussian Splat Viewer — repository ignore rules
+# -----------------------------------------------------------------------------
+
+# Dependencies
+node_modules/
+.npm/
+.pnp.*
+.yarn/
+
+# Build outputs
+dist/
+.vite/
+*.tsbuildinfo
+
+# Local runtime cache (uploaded scenes, processed KSPLATs, server logs)
+.scene-cache/
+
+# Source PLY scratch directory — these files are large user-local data,
+# never tracked. Folder is preserved via splats/.gitkeep.
+splats/*
+!splats/.gitkeep
+
+# Optimized scene binaries — clients bring their own. The README inside
+# public/scenes/ is the only file that stays tracked.
+public/scenes/*
+!public/scenes/README.md
+
+# Logs and temp files
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# Editor / IDE
+.vscode/
+.idea/
+.vs/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# OS junk
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Claude Code — keep agent definitions tracked (.claude/agents.json etc.)
+# but never publish machine-local permission state.
+.claude/settings.local.json
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key

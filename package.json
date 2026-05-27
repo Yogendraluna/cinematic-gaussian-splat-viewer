@@ -1,0 +1,40 @@
+{
+  "name": "cinematic-gaussian-splat-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Premium realtime Gaussian Splat viewer with cinematic post-processing, adaptive atmosphere, and a local PLY → KSPLAT optimization pipeline.",
+  "license": "MIT",
+  "keywords": [
+    "gaussian-splatting",
+    "three.js",
+    "webgl",
+    "viewer",
+    "realtime",
+    "visualization",
+    "cinematic",
+    "ksplat",
+    "ply"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "node server/dev-server.mjs",
+    "dev:vite": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "convert:ksplat": "node --max-old-space-size=8192 scripts/convert-to-ksplat.mjs",
+    "cache:clean": "node scripts/clean-cache.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mkkellogg/gaussian-splats-3d": "^0.4.7",
+    "three": "^0.164.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.164.0",
+    "typescript": "^5.4.5",
+    "vite": "^5.2.12"
+  }
+}
